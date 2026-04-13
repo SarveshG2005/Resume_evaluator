@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>AI Resume Evaluator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; padding-top: 50px; }
+        .card { border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .score-box { font-size: 2rem; font-weight: bold; color: #0d6efd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <h2 class="text-center mb-4">📄 Resume Scorer</h2>
+                    <div class="mb-3">
+                        <label class="form-label">Candidate Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Paste Resume Content</label>
+                        <textarea id="content" class="form-control" rows="8" placeholder="Paste skills and experience here..."></textarea>
+                    </div>
+                    <button onclick="evaluateResume()" class="btn btn-primary w-100">Analyze Resume</button>
+                    
+                    <div id="result" class="mt-4 d-none text-center">
+                        <hr>
+                        <h4>Result for <span id="resName"></span></h4>
+                        <div class="score-box"><span id="resScore"></span>/100</div>
+                        <p class="text-muted" id="resFeedback"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function evaluateResume() {
+            const data = {
+                candidateName: document.getElementById('name').value,
+                content: document.getElementById('content').value
+            };
+
+            const response = await fetch('/api/resumes/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            
+            document.getElementById('result').classList.remove('d-none');
+            document.getElementById('resName').innerText = result.candidateName;
+            document.getElementById('resScore').innerText = result.score;
+            document.getElementById('resFeedback').innerText = result.feedback;
+        }
+    </script>
+</body>
+</html>

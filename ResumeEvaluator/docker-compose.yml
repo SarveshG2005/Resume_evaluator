@@ -1,0 +1,37 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb_evaluator
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    image: resume-evaluator-app
+    container_name: resume_app
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/resumes/ui > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      SPRING_DATA_MONGODB_URI:      mongodb://mongodb:27017/resume_db
+      SPRING_DATA_MONGODB_DATABASE: resume_db
+      GEMINI_API_KEY:               ${GEMINI_API_KEY}
+
+volumes:
+  mongo_data:
